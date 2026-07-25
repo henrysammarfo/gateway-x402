@@ -74,27 +74,27 @@ def excluded(rel: Path) -> bool:
 
 def main() -> int:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "gateway-x402-public").resolve()
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    # Prefer staging dir so we never delete an existing .git checkout mid-sync
+    staging = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT.parent / "gateway-x402-public-staging").resolve()
+    if staging.exists():
+        shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
 
     copied = 0
     for dirpath, dirnames, filenames in os.walk(ROOT):
         rel_dir = Path(dirpath).relative_to(ROOT)
-        # prune dirs in-place
         dirnames[:] = [d for d in dirnames if d not in EXCLUDE_DIR_NAMES and not excluded(rel_dir / d)]
         for name in filenames:
             rel = rel_dir / name if str(rel_dir) != "." else Path(name)
             if excluded(rel):
                 continue
             src = ROOT / rel
-            dst = out / rel
+            dst = staging / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
             copied += 1
 
-    # Public-facing memory stub so agents know private docs are omitted
-    mem = out / "docs" / "PUBLIC.md"
+    mem = staging / "docs" / "PUBLIC.md"
     mem.parent.mkdir(parents=True, exist_ok=True)
     mem.write_text(
         "# Public docs note\n\n"
@@ -104,9 +104,19 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    # Soft scrub residual PII strings if any slipped into copied sources
+    agents = staging / "AGENTS.md"
+    agents.write_text(
+        "# GATEWAY agent notes (public mirror)\n\n"
+        "- Stack: TanStack Start UI (Vercel) + Hono x402 API in `server/` (Vercel) + Google Cloud.\n"
+        "- This repo is the **source-available public mirror**. Private war-room memory is omitted.\n"
+        "- Live API: https://gateway-x402.vercel.app — start with `GET /rail`.\n"
+        "- Commits/pushes: **henrysammarfo** only. Do not force-push `main`.\n"
+        "- License: LICENSE + NOTICE.md (not OSI MIT).\n",
+        encoding="utf-8",
+    )
+
     scrub_hits = 0
-    for p in out.rglob("*"):
+    for p in staging.rglob("*"):
         if not p.is_file():
             continue
         if p.suffix.lower() not in {".ts", ".tsx", ".md", ".json", ".txt", ".py", ".example"}:
@@ -119,6 +129,26 @@ def main() -> int:
         if nt != text:
             p.write_text(nt, encoding="utf-8")
             scrub_hits += 1
+
+    # Sync into out while preserving .git
+    out.mkdir(parents=True, exist_ok=True)
+    for child in list(out.iterdir()):
+        if child.name == ".git":
+            continue
+        if child.is_dir():
+            shutil.rmtree(child, ignore_errors=True)
+        else:
+            try:
+                child.unlink()
+            except OSError:
+                pass
+    for item in staging.iterdir():
+        dest = out / item.name
+        if item.is_dir():
+            shutil.copytree(item, dest)
+        else:
+            shutil.copy2(item, dest)
+    shutil.rmtree(staging, ignore_errors=True)
 
     print(f"exported {copied} files -> {out}")
     print(f"pii_scrub_files={scrub_hits}")
