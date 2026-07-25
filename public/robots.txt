@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# GATEWAY — Algorand x402 discovery (UI)
+Sitemap: https://gateway-sand-two.vercel.app/sitemap.xml
+
+# Machine / agent cards (API)
+# https://gateway-x402.vercel.app/agents.txt
+# https://gateway-x402.vercel.app/llms.txt
+# https://gateway-x402.vercel.app/.well-known/x402.json

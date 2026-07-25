@@ -1,0 +1,44 @@
+{
+  "name": "gateway-x402-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "index-once": "tsx scripts/index_once.ts",
+    "smoke:unpaid": "tsx scripts/smoke_unpaid.ts",
+    "smoke:stress": "tsx scripts/smoke_stress.ts",
+    "register:agentverse": "tsx scripts/register_agentverse.ts",
+    "typecheck": "tsc --noEmit",
+    "smoke:paid": "tsx scripts/smoke_paid_settle.ts",
+    "smoke:lattice": "tsx scripts/smoke_paid_lattice.ts",
+    "smoke:paid-stress": "tsx scripts/smoke_paid_stress.ts",
+    "smoke:canary": "tsx scripts/smoke_canary.ts",
+    "smoke:orchestrate": "tsx scripts/smoke_orchestrate.ts",
+    "fleet": "tsx scripts/agent_fleet.ts",
+    "soak:2h": "tsx scripts/soak_leaderboard.ts",
+    "soak:parallel": "tsx scripts/soak_parallel.ts",
+    "organic:watch": "tsx scripts/organic_watch.ts",
+    "drive:organic": "tsx scripts/drive_organic_infiltrate.ts",
+    "drive:volume": "tsx scripts/drive_volume_infiltrate.ts"
+  },
+  "dependencies": {
+    "@algorandfoundation/algokit-utils": "^10.0.0-alpha.42",
+    "@hono/node-server": "^1.14.1",
+    "@x402-avm/extensions": "^2.0.0",
+    "@x402/avm": "^2.0.0",
+    "@x402/core": "^2.0.0",
+    "@x402/fetch": "^2.19.0",
+    "@x402/hono": "^2.0.0",
+    "dotenv": "^16.5.0",
+    "hono": "^4.7.7",
+    "postgres": "^3.4.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.5",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

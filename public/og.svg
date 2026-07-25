@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070708"/>
+      <stop offset="55%" stop-color="#101412"/>
+      <stop offset="100%" stop-color="#1a2420"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0" r="0.8">
+      <stop offset="0%" stop-color="#12352f" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#070708" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <path d="M80 420 V220 C80 150 130 100 210 100 C290 100 340 150 340 220 V420" stroke="#5eead4" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M130 420 V240 C130 190 165 155 210 155 C255 155 290 190 290 240 V420" stroke="#5eead4" stroke-width="5" stroke-opacity="0.45" stroke-linecap="round" fill="none"/>
+  <rect x="204" y="100" width="12" height="320" fill="#5eead4"/>
+  <path d="M70 430 H350" stroke="#5eead4" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  <text x="400" y="250" fill="#f4f1ea" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700" letter-spacing="8">GATEWAY</text>
+  <text x="400" y="320" fill="#5eead4" font-family="Georgia, serif" font-size="36">Algorand x402 discovery router</text>
+  <text x="400" y="380" fill="#9a958c" font-family="system-ui, sans-serif" font-size="26">Agents come here first · Exact AVM · testnet Zeus</text>
+  <text x="400" y="520" fill="#6e6558" font-family="ui-monospace, monospace" font-size="20">gateway-x402.vercel.app · gateway-sand-two.vercel.app</text>
+</svg>
