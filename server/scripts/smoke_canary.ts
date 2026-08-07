@@ -1,5 +1,5 @@
 /**
- * Daily canary — cheap proof GATEWAY still settles on testnet.
+ * Daily canary — cheap proof GATEWAY still settles (mainnet after flip).
  * Checks: /health · unpaid /discover → 402 · one paid /discover · /stats
  * Usage: npx tsx scripts/smoke_canary.ts
  * Exit 0 only if all green.

@@ -36,7 +36,7 @@ import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settin
 import { Route as DashboardTrafficRouteImport } from './routes/dashboard.traffic'
 import { Route as DashboardWalletRouteImport } from './routes/dashboard.wallet'
 import { Route as DocsSlugRouteImport } from './routes/docs.$slug'
-import { Route as RegistryEndpointIdRouteImport } from './routes/registry.$endpointId'
+import { Route as RegistryEndpointIdRouteImport } from './routes/registry_.$endpointId'
 import { Route as DashboardEndpointsIndexRouteImport } from './routes/dashboard.endpoints.index'
 import { Route as DashboardEndpointsIdRouteImport } from './routes/dashboard.endpoints.$id'
 import { Route as DashboardEndpointsNewRouteImport } from './routes/dashboard.endpoints.new'
@@ -177,9 +177,9 @@ const DocsSlugRoute = DocsSlugRouteImport.update({
   getParentRoute: () => DocsRoute,
 } as any)
 const RegistryEndpointIdRoute = RegistryEndpointIdRouteImport.update({
-  id: '/$endpointId',
-  path: '/$endpointId',
-  getParentRoute: () => RegistryRoute,
+  id: '/registry_/$endpointId',
+  path: '/registry/$endpointId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardEndpointsIndexRoute = DashboardEndpointsIndexRouteImport.update({
   id: '/endpoints/',
@@ -213,7 +213,7 @@ export interface FileRoutesByFullPath {
   '/merch': typeof MerchRoute
   '/pricing': typeof PricingRoute
   '/register-endpoint': typeof RegisterEndpointRoute
-  '/registry': typeof RegistryRouteWithChildren
+  '/registry': typeof RegistryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/api-keys': typeof DashboardApiKeysRoute
@@ -245,7 +245,7 @@ export interface FileRoutesByTo {
   '/merch': typeof MerchRoute
   '/pricing': typeof PricingRoute
   '/register-endpoint': typeof RegisterEndpointRoute
-  '/registry': typeof RegistryRouteWithChildren
+  '/registry': typeof RegistryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/api-keys': typeof DashboardApiKeysRoute
@@ -279,7 +279,7 @@ export interface FileRoutesById {
   '/merch': typeof MerchRoute
   '/pricing': typeof PricingRoute
   '/register-endpoint': typeof RegisterEndpointRoute
-  '/registry': typeof RegistryRouteWithChildren
+  '/registry': typeof RegistryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/api-keys': typeof DashboardApiKeysRoute
@@ -290,7 +290,7 @@ export interface FileRoutesById {
   '/dashboard/traffic': typeof DashboardTrafficRoute
   '/dashboard/wallet': typeof DashboardWalletRoute
   '/docs/$slug': typeof DocsSlugRoute
-  '/registry/$endpointId': typeof RegistryEndpointIdRoute
+  '/registry_/$endpointId': typeof RegistryEndpointIdRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/endpoints/$id': typeof DashboardEndpointsIdRoute
   '/dashboard/endpoints/new': typeof DashboardEndpointsNewRoute
@@ -390,7 +390,7 @@ export interface FileRouteTypes {
     | '/dashboard/traffic'
     | '/dashboard/wallet'
     | '/docs/$slug'
-    | '/registry/$endpointId'
+    | '/registry_/$endpointId'
     | '/dashboard/'
     | '/dashboard/endpoints/$id'
     | '/dashboard/endpoints/new'
@@ -413,8 +413,9 @@ export interface RootRouteChildren {
   MerchRoute: typeof MerchRoute
   PricingRoute: typeof PricingRoute
   RegisterEndpointRoute: typeof RegisterEndpointRoute
-  RegistryRoute: typeof RegistryRouteWithChildren
+  RegistryRoute: typeof RegistryRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  RegistryEndpointIdRoute: typeof RegistryEndpointIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -608,12 +609,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsSlugRouteImport
       parentRoute: typeof DocsRoute
     }
-    '/registry/$endpointId': {
-      id: '/registry/$endpointId'
-      path: '/$endpointId'
+    '/registry_/$endpointId': {
+      id: '/registry_/$endpointId'
+      path: '/registry/$endpointId'
       fullPath: '/registry/$endpointId'
       preLoaderRoute: typeof RegistryEndpointIdRouteImport
-      parentRoute: typeof RegistryRoute
+      parentRoute: typeof rootRouteImport
     }
     '/dashboard/endpoints/': {
       id: '/dashboard/endpoints/'
@@ -691,18 +692,6 @@ const DocsRouteChildren: DocsRouteChildren = {
 
 const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
 
-interface RegistryRouteChildren {
-  RegistryEndpointIdRoute: typeof RegistryEndpointIdRoute
-}
-
-const RegistryRouteChildren: RegistryRouteChildren = {
-  RegistryEndpointIdRoute: RegistryEndpointIdRoute,
-}
-
-const RegistryRouteWithChildren = RegistryRoute._addFileChildren(
-  RegistryRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -719,8 +708,9 @@ const rootRouteChildren: RootRouteChildren = {
   MerchRoute: MerchRoute,
   PricingRoute: PricingRoute,
   RegisterEndpointRoute: RegisterEndpointRoute,
-  RegistryRoute: RegistryRouteWithChildren,
+  RegistryRoute: RegistryRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  RegistryEndpointIdRoute: RegistryEndpointIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

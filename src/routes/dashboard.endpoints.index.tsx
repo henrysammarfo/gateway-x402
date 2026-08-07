@@ -77,7 +77,7 @@ function EndpointsList() {
   }, [selected, preloadDetail]);
 
   const categories = useMemo(
-    () => ["all", ...Array.from(new Set(endpoints.map((e) => e.category).filter(Boolean)))],
+    () => ["all", ...Array.from(new Set(endpoints.map((e) => e.category).filter((c): c is string => Boolean(c))))],
     [endpoints]
   );
 

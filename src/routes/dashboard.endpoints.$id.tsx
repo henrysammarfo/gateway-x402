@@ -28,7 +28,7 @@ export const Route = createFileRoute("/dashboard/endpoints/$id")({
       <p className="text-sm text-muted-foreground mt-3">{error.message}</p>
       <div className="mt-6 flex gap-3">
         <button onClick={reset} className="px-4 py-2 rounded-full border border-border text-sm hover:bg-accent">Retry</button>
-        <Link to="/dashboard/endpoints" className="px-4 py-2 rounded-full border border-border text-sm hover:bg-accent">Back to endpoints</Link>
+        <Link to="/dashboard/endpoints" search={{ q: "", category: "all" }} className="px-4 py-2 rounded-full border border-border text-sm hover:bg-accent">Back to endpoints</Link>
       </div>
     </div>
   ),
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/dashboard/endpoints/$id")({
     <div className="p-8 md:p-12 max-w-3xl mx-auto">
       <p className="font-script text-signal">not found</p>
       <h1 className="font-display text-4xl mt-1">This endpoint isn't registered.</h1>
-      <Link to="/dashboard/endpoints" className="mt-6 inline-flex px-4 py-2 rounded-full border border-border text-sm hover:bg-accent">Back to endpoints</Link>
+      <Link to="/dashboard/endpoints" search={{ q: "", category: "all" }} className="mt-6 inline-flex px-4 py-2 rounded-full border border-border text-sm hover:bg-accent">Back to endpoints</Link>
     </div>
   ),
 });

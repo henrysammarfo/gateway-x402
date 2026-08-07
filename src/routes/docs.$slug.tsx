@@ -102,7 +102,8 @@ export const Route = createFileRoute("/docs/$slug")({
 
 
 function Doc() {
-  const { doc } = Route.useLoaderData();
+  const data = Route.useLoaderData() as { doc: { title: string; body: string[] } };
+  const { doc } = data;
   return (
     <PageShell>
       <section className="pt-32 pb-24 px-6">

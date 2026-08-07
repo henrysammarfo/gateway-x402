@@ -66,6 +66,31 @@ export async function makePaidFetch() {
   };
 }
 
+/** Facilitator sometimes returns 402 after the Exact group already confirmed ("already in ledger"). */
+function settleAlreadyConfirmed(response: Response, settle: unknown): boolean {
+  if (response.ok) return true;
+  const fromSettle =
+    settle &&
+    typeof settle === "object" &&
+    "errorReason" in settle &&
+    typeof (settle as { errorReason?: unknown }).errorReason === "string"
+      ? String((settle as { errorReason: string }).errorReason)
+      : "";
+  const raw =
+    response.headers.get("PAYMENT-RESPONSE") ||
+    response.headers.get("payment-response") ||
+    "";
+  let fromHeader = "";
+  if (raw) {
+    try {
+      fromHeader = Buffer.from(raw, "base64").toString("utf8");
+    } catch {
+      fromHeader = raw;
+    }
+  }
+  return /already in ledger/i.test(fromSettle) || /already in ledger/i.test(fromHeader);
+}
+
 export async function paidGet(
   fetchWithPayment: typeof fetch,
   url: string,
@@ -94,7 +119,8 @@ export async function paidGet(
   } catch {
     settle = null;
   }
-  return { ok: response.ok, status: response.status, ms, settle, json };
+  const ok = response.ok || settleAlreadyConfirmed(response, settle);
+  return { ok, status: response.status, ms, settle, json };
 }
 
 export async function paidPost(
@@ -123,7 +149,8 @@ export async function paidPost(
   } catch {
     settle = null;
   }
-  return { ok: response.ok, status: response.status, ms, settle, json };
+  const ok = response.ok || settleAlreadyConfirmed(response, settle);
+  return { ok, status: response.status, ms, settle, json };
 }
 
 /** Serialize paid calls — same Algorand buyer wallet cannot safely race txs. */

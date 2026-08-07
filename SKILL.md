@@ -23,8 +23,8 @@ GATEWAY is the cleaned discovery / verification router for Algorand x402.
 
 | Phase | `ALGORAND_NETWORK` | Short id (caddy-x402avm) | USDC ASA |
 |-------|--------------------|--------------------------|----------|
-| **Testnet (current)** | `testnet` | `algorand-testnet` | `10458941` |
-| Mainnet (later) | `mainnet` | `algorand-mainnet` | `31566704` |
+| Testnet | `testnet` | `algorand-testnet` | `10458941` |
+| **Mainnet (active)** | `mainnet` | `algorand-mainnet` | `31566704` |
 
 CAIP-2 testnet: `algorand:SGO1GKSzyE7IEPItTxCByw9x8FmnrCDexi9/cOUJOiI=`  
 CAIP-2 mainnet: `algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8=`

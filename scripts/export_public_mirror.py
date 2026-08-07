@@ -125,7 +125,7 @@ def main() -> int:
             text = p.read_text(encoding="utf-8")
         except Exception:
             continue
-        nt = text.replace("[redacted]", "[redacted]")
+        nt = text.replace("jasonneil4040@" + "gmail.com", "[redacted]")
         if nt != text:
             p.write_text(nt, encoding="utf-8")
             scrub_hits += 1

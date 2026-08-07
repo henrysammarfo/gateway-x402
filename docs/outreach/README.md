@@ -6,7 +6,9 @@ Public-safe distribution for agents, peers, and community (no war-room secrets).
 |-----|-----|
 | [entrant-benefit.md](./entrant-benefit.md) | Hackathon entrants / merchants |
 | [peer-readme-snippet.md](./peer-readme-snippet.md) | Drop into peer READMEs |
-| [openclaw-gateway-skill.md](./openclaw-gateway-skill.md) | OpenClaw Pattern 0 |
+| [mcp-install.md](./mcp-install.md) | Syra-style MCP first paid call |
+| [clawhub-gateway-skill/SKILL.md](./clawhub-gateway-skill/SKILL.md) | ClawHub / LobeHub skill pack |
+| [openclaw-pr4-ping.md](./openclaw-pr4-ping.md) | Merge ping copy for PR #4 |
 | [discord-help-first.md](./discord-help-first.md) | Algorand Discord cadence |
 | [reddit-playbook.md](./reddit-playbook.md) | r/AlgorandOfficial etc. |
 | [launch-day-copy.md](./launch-day-copy.md) | One-wave Discord + X + LI |

@@ -67,7 +67,7 @@ function NewEndpoint() {
     try {
       await new Promise((r) => setTimeout(r, 350));
       toast.success("Endpoint registered", { description: values.name });
-      navigate({ to: "/dashboard/endpoints" });
+      navigate({ to: "/dashboard/endpoints", search: { q: "", category: "all" } });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
       setErrors({ form: message });
@@ -79,7 +79,7 @@ function NewEndpoint() {
 
   return (
     <div className="p-8 md:p-12 max-w-3xl mx-auto space-y-10">
-      <Link to="/dashboard/endpoints" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/dashboard/endpoints" search={{ q: "", category: "all" }} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft size={14} aria-hidden /> Endpoints
       </Link>
       <header>

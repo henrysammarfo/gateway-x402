@@ -218,7 +218,7 @@ export function createApp() {
     const checks: Array<{ id: string; ok: boolean; detail: string }> = [];
     const push = (id: string, ok: boolean, detail: string) => checks.push({ id, ok, detail });
 
-    push("network_testnet", env.network === "testnet", `network=${env.network}`);
+    push("network_mainnet", env.network === "mainnet", `network=${env.network}`);
     push("dual_accept", dualAcceptEnabled, "caddy-style testnet+mainnet Exact accepts");
     push("payTo_set", Boolean(env.payTo), env.payTo.slice(0, 8) + "…");
     push("facilitator", Boolean(env.facilitatorUrl), env.facilitatorUrl);
@@ -292,8 +292,8 @@ export function createApp() {
       god_mode,
       network: env.network,
       note: god_mode
-        ? "Testnet infra supreme — pull surfaces live. Organic third-party x402 settles tracked separately."
-        : "Fix failing checks before claiming testnet supremacy.",
+        ? "Mainnet active — challenge settles count. Organic third-party x402 settles tracked separately."
+        : "Fix failing checks before claiming mainnet readiness.",
       checks,
       organic_proof: organicProof,
       volume_proof: volumeProof,
@@ -848,6 +848,8 @@ notice: ${GITHUB_NOTICE}
 skill: ${GITHUB_SKILL}
 openclaw: ${GITHUB_OPENCLAW}
 openclaw_pr: https://github.com/GoPlausible/openclaw-algorand-plugin/pull/4
+mcp_install: ${GITHUB_REPO}/blob/main/docs/outreach/mcp-install.md
+clawhub_skill: ${GITHUB_REPO}/blob/main/docs/outreach/clawhub-gateway-skill/SKILL.md
 gravity: ${env.publicUrl}/gravity
 rail: ${env.publicUrl}/rail
 external_sla: foreign wallet settle required every 24h (see /gravity external_sla_ok)
