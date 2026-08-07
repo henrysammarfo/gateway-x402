@@ -6,7 +6,7 @@ Use after `henrysammarfo/gateway-x402` is public and secret-clean.
 
 > Hey — I’m Henry, shipping **GATEWAY**, an Algorand x402 discovery router (cleaned catalog, Exact `/discover` + `/orchestrate`). Happy to help debug facilitator / OpenClaw / Exact AVM issues.  
 > Free agent entry: `GET https://gateway-x402.vercel.app/rail` · source: https://github.com/henrysammarfo/gateway-x402  
-> Still on testnet Zeus; we only count **foreign** Exact settles as organic.
+> **Mainnet live** (ASA `31566704`); we only count **foreign** Exact settles as organic.
 
 ## X — Henry (main post)
 
