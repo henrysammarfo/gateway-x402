@@ -24,7 +24,7 @@ export const Route = createFileRoute("/how-it-works")({
 const steps = [
   { icon: Radar, title: "Index", body: "GCP cron (~60s) pulls GoPlausible discovery resources into a cleaned alive catalog. No Discord scrape. No opt-in required for indexed peers." },
   { icon: Compass, title: "Rank", body: "The ranker matches free-text agent queries against endpoint categories, tags, price, uptime, and latency." },
-  { icon: Zap, title: "Route", body: "Agents settle Exact AVM on GATEWAY first (/discover, /probe, /batch, /diff), then hit ranked peers." },
+  { icon: Zap, title: "Route", body: "Agents settle Exact AVM on GATEWAY first (/discover, /probe, /orchestrate). Humans use /pay hop or shareable /invoice links." },
   { icon: Coins, title: "Settle", body: "Discovery fees land on GATEWAY payTo. Peer economy volume is tracked via facilitator settle counts." },
   { icon: Shield, title: "Beacon", body: "GATEWAY beacons via Agentverse, MCP (/mcp), agents.txt, llms.txt, and Skill.md — agents find it without being DM'd." },
 ];

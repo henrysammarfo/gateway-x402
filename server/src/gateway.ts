@@ -10,6 +10,12 @@ import { measureOrganicGravity } from "./services/gravity.js";
 import { runIndexerOnce } from "./services/indexer.js";
 import { handleMcp } from "./services/mcp.js";
 import { orchestratorConfigured, runOrchestrate } from "./services/orchestrator.js";
+import {
+  forwardUsdc,
+  invoicePayload,
+  parsePayArgs,
+  payHopPriceUsdc,
+} from "./services/pay-hop.js";
 import { heartbeatConfigured, runHeartbeat } from "./services/heartbeat.js";
 import { runExternalWatch } from "./services/external-watch.js";
 import type { EndpointRow } from "./db.js";
@@ -38,6 +44,7 @@ const GATEWAY_FOOTER = {
   mcp: `${env.publicUrl}/mcp`,
   gravity: `${env.publicUrl}/gravity`,
   orchestrate: `${env.publicUrl}/orchestrate`,
+  pay: `${env.publicUrl}/pay`,
   agents: `${env.publicUrl}/agents.txt`,
   facilitator: env.facilitatorUrl,
   challenge_tag: env.challengeTag,
@@ -185,6 +192,7 @@ export function createApp() {
         "Free /registry + /rank before paying",
         "Paid /discover cleaned catalog",
         "Paid /orchestrate = AF orchestrator entry (client→GATEWAY→peers)",
+        "Paid /pay = hop fee to GATEWAY, then optional USDC forward to any address",
       ],
       default_calls: {
         free: [
@@ -196,6 +204,8 @@ export function createApp() {
         paid_your_wallet: [
           `${env.publicUrl}/discover?q=`,
           `${env.publicUrl}/orchestrate?q=`,
+          `${env.publicUrl}/probe?url=`,
+          `${env.publicUrl}/pay?to=`,
         ],
       },
       distribution: {
@@ -546,6 +556,30 @@ export function createApp() {
     });
   });
 
+  /** Free invoice / shareable pay link — no settle. */
+  app.get("/invoice", (c) => {
+    const parsed = parsePayArgs({
+      to: c.req.query("to") || "",
+      amount: c.req.query("amount") || undefined,
+    });
+    if (parsed.error) {
+      return c.json({ ok: false, error: parsed.error, _gateway: GATEWAY_FOOTER }, 400);
+    }
+    if (!parsed.to) {
+      return c.json(
+        {
+          ok: false,
+          error: "to required (Algorand address)",
+          hop_fee_usdc: payHopPriceUsdc(),
+          share_ui: "https://gateway-sand-two.vercel.app/pay",
+          _gateway: GATEWAY_FOOTER,
+        },
+        400,
+      );
+    }
+    return c.json({ ok: true, ...invoicePayload(parsed.to, parsed.amountUsdc), _gateway: GATEWAY_FOOTER });
+  });
+
   app.post("/register", rateLimit({ windowMs: 60_000, max: 10 }), async (c) => {
     if (!authorizeRegister(c)) {
       return c.json(
@@ -731,6 +765,19 @@ export function createApp() {
           price_usdc: Number(env.orchestratePrice),
           description: "Orchestrator: client pays GATEWAY, GATEWAY pays peer endpoints",
         },
+        {
+          method: "POST",
+          path: "/orchestrate",
+          price_usdc: Number(env.orchestratePrice),
+          description: "Orchestrator POST JSON {q,n}",
+        },
+        {
+          method: "GET",
+          path: "/pay",
+          price_usdc: payHopPriceUsdc(),
+          description: "Pay-anyone hop: hop fee to GATEWAY, optional USDC forward to ?to=",
+        },
+        { method: "POST", path: "/pay", price_usdc: payHopPriceUsdc(), description: "Pay-anyone hop JSON {to,amount}" },
       ],
       free: [
         "/health",
@@ -744,6 +791,7 @@ export function createApp() {
         "/gravity",
         "/supreme",
         "/stats",
+        "/invoice",
         "/robots.txt",
         "/.well-known/ai-plugin.json",
       ],
@@ -768,7 +816,15 @@ export function createApp() {
         "/discover/batch": { get: { summary: "Paid batch discover" } },
         "/diff": { get: { summary: "Paid catalog diff" } },
         "/probe": { get: { summary: "Paid probe (query url=)" }, post: { summary: "Paid probe (JSON body)" } },
-        "/orchestrate": { get: { summary: "Paid orchestrator — discover + pay peers" } },
+        "/orchestrate": {
+          get: { summary: "Paid orchestrator — discover + pay peers" },
+          post: { summary: "Paid orchestrator POST JSON {q,n}" },
+        },
+        "/pay": {
+          get: { summary: "Paid pay-anyone hop (to, amount)" },
+          post: { summary: "Paid pay-anyone hop JSON" },
+        },
+        "/invoice": { get: { summary: "Free shareable pay-link JSON" } },
         "/mcp": { post: { summary: "MCP JSON-RPC" } },
         "/admin/reindex": { get: { summary: "Protected cron reindex" }, post: { summary: "Protected reindex" } },
         "/admin/heartbeat": {
@@ -813,7 +869,7 @@ export function createApp() {
 - GET ${env.publicUrl}/supreme
 - GET ${env.publicUrl}/agents.txt
 - GET ${env.publicUrl}/.well-known/x402.json
-- POST ${env.publicUrl}/mcp  (tools: gateway_registry, gateway_discover, gateway_probe_hint)
+- POST ${env.publicUrl}/mcp  (tools: gateway_registry, gateway_discover, gateway_probe_hint, gateway_orchestrate_hint, gateway_pay_hint)
 
 ## Paid (x402 Exact AVM · dual-accept testnet+mainnet · tag x402-global-challenge)
 - GET ${env.publicUrl}/discover?q=  (${env.discoveryPrice} USDC)  ← first call for agents
@@ -821,11 +877,14 @@ export function createApp() {
 - GET ${env.publicUrl}/diff?since=ISO  (${env.diffPrice} USDC)
 - GET ${env.publicUrl}/probe?url=  (${env.probePrice} USDC)
 - POST ${env.publicUrl}/probe  (${env.probePrice} USDC)
-- GET ${env.publicUrl}/orchestrate?q=  (${env.orchestratePrice} USDC)  ← AF orchestrator: client pays us, we pay peers (leaderboard merchants)
+- GET ${env.publicUrl}/orchestrate?q=  (${env.orchestratePrice} USDC)  ← AF orchestrator: client pays us, we pay peers
+- POST ${env.publicUrl}/orchestrate  (${env.orchestratePrice} USDC)
+- GET ${env.publicUrl}/pay?to=&amount=  (${payHopPriceUsdc()} USDC hop fee)  ← then GATEWAY forwards amount to to
+- GET ${env.publicUrl}/invoice?to=&amount=  (free shareable link)
 
 Network: ${env.network}
 Facilitator: ${env.facilitatorUrl}
-Rule: GATEWAY is the default rail. Foreign wallets settle /discover. Peers earn via /orchestrate.
+Rule: GATEWAY is the default rail. Foreign wallets settle /discover /pay /orchestrate. Peers earn via /orchestrate.
 `),
   );
 
@@ -874,6 +933,7 @@ GET /rail
 GET /supreme
 GET /llms.txt
 GET /agents.txt
+GET /invoice?to=
 GET /.well-known/x402.json
 POST /mcp
 
@@ -882,6 +942,7 @@ GET ${env.publicUrl}/discover?q=YOUR_NEED
 # then optionally:
 GET ${env.publicUrl}/probe?url=https://peer.example/x402
 GET ${env.publicUrl}/orchestrate?q=YOUR_NEED
+GET ${env.publicUrl}/pay?to=ALGORAND_ADDRESS&amount=0.05
 
 ## Paid lattice (dual-accept algorand-mainnet + algorand-testnet)
 GET /discover?q=
@@ -890,9 +951,17 @@ GET /diff?since=
 GET /probe?url=
 POST /probe
 GET /orchestrate?q=
+POST /orchestrate
+GET /pay?to=&amount=
+POST /pay
+
+## Humans
+Share invoice: GET ${env.publicUrl}/invoice?to=&amount=
+UI: https://gateway-sand-two.vercel.app/pay
+On-ramp later: https://gateway-sand-two.vercel.app/onramp
 
 ## Rule
-Come to GATEWAY for ranked alive endpoints, peer probes, and orchestrated peer pays.
+Come to GATEWAY for ranked alive endpoints, peer probes, orchestrated peer pays, and pay-anyone hops.
 Mainnet Exact settles count on the challenge leaderboard (ASA 31566704).
 Testnet remains dual-accepted for practice.
 Organic = EXTERNAL wallets only (not soak, not GATEWAY scout) — see /gravity.
@@ -906,6 +975,7 @@ Organic = EXTERNAL wallets only (not soak, not GATEWAY scout) — see /gravity.
   app.use("/diff", payMw);
   app.use("/probe", payMw);
   app.use("/orchestrate", payMw);
+  app.use("/pay", payMw);
 
   app.get("/discover", async (c) => {
     try {
@@ -1082,6 +1152,79 @@ Organic = EXTERNAL wallets only (not soak, not GATEWAY scout) — see /gravity.
       return c.json({ error: "temporarily_unavailable", detail: msg.slice(0, 200) }, 503);
     }
   });
+
+  app.post("/orchestrate", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as {
+      q?: string;
+      n?: number;
+      category?: string;
+      limit?: number;
+    };
+    const q = String(body.q || c.req.query("q") || "").trim();
+    if (!q) return c.json({ error: "q required" }, 400);
+    if (!orchestratorConfigured()) {
+      return c.json({ error: "orchestrator_wallet_missing", _gateway: GATEWAY_FOOTER }, 503);
+    }
+    try {
+      const out = await runOrchestrate({
+        q,
+        category: body.category || null,
+        limit: Number(body.limit || 5),
+        maxDownstream: Number(body.n || 3),
+        feePaid: Number(env.orchestratePrice),
+      });
+      cacheBust("stats");
+      return c.json({ ...out, priced_usdc: Number(env.orchestratePrice), _gateway: GATEWAY_FOOTER });
+    } catch (e) {
+      console.error("[orchestrate-post]", e);
+      return c.json({ error: "temporarily_unavailable", _gateway: GATEWAY_FOOTER }, 503);
+    }
+  });
+
+  const runPay = async (c: Context) => {
+    let to = c.req.query("to") || "";
+    let amount: string | number | undefined = c.req.query("amount") || undefined;
+    if (c.req.method === "POST") {
+      const body = (await c.req.json().catch(() => ({}))) as { to?: string; amount?: number | string };
+      to = String(body.to || to);
+      if (body.amount !== undefined) amount = body.amount;
+    }
+    const parsed = parsePayArgs({ to, amount });
+    if (parsed.error) {
+      return c.json(
+        {
+          ok: false,
+          error: parsed.error,
+          hop_fee_usdc: payHopPriceUsdc(),
+          hop_settled: true,
+          _gateway: GATEWAY_FOOTER,
+        },
+        200,
+      );
+    }
+    let forward: { ok: boolean; txid?: string; error?: string } | null = null;
+    if (parsed.to && parsed.amountUsdc != null) {
+      forward = await forwardUsdc(parsed.to, parsed.amountUsdc);
+    }
+    return c.json({
+      ok: true,
+      hop_fee_usdc: payHopPriceUsdc(),
+      to: parsed.to,
+      amount_usdc: parsed.amountUsdc,
+      forwarded: Boolean(forward?.ok),
+      txid: forward?.txid || null,
+      forward_error: forward && !forward.ok ? forward.error : null,
+      note:
+        parsed.to && parsed.amountUsdc != null
+          ? "Challenge volume = hop fee settled to GATEWAY. Forward is a normal USDC axfer."
+          : "Hop fee settled. Pass to+amount to forward USDC from GATEWAY treasury.",
+      network: env.network,
+      _gateway: GATEWAY_FOOTER,
+    });
+  };
+
+  app.get("/pay", (c) => runPay(c));
+  app.post("/pay", (c) => runPay(c));
 
   return app;
 }

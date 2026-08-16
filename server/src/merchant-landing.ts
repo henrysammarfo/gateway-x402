@@ -82,6 +82,8 @@ export function merchantLandingHtml(): string {
       <a class="card" href="${api}/llms.txt"><strong>llms.txt</strong><em>LLM retrieval</em></a>
       <a class="card" href="${api}/registry"><strong>Discovery catalog</strong><em>GET /registry (free)</em></a>
       <a class="card" href="${api}/discover?q=yield"><strong>Paid discover</strong><em>GET /discover · ${env.discoveryPrice} USDC</em></a>
+      <a class="card" href="${api}/pay"><strong>Pay hop</strong><em>GET /pay · hop fee then forward</em></a>
+      <a class="card" href="${UI}/pay"><strong>Pay / invoice UI</strong><em>shareable human link</em></a>
       <a class="card" href="${UI}/"><strong>Product UI</strong><em>gateway-sand-two</em></a>
       <a class="card" href="${UI}/docs"><strong>Documentation</strong><em>human docs</em></a>
     </div>
@@ -124,6 +126,8 @@ export function merchantLandingJson(footer: Record<string, unknown>) {
       "GET /probe?url=": `${env.probePrice} USDC`,
       "POST /probe": `${env.probePrice} USDC`,
       "GET /orchestrate?q=": `${env.orchestratePrice} USDC — client→GATEWAY→peer settles`,
+      "GET /pay?to=": "hop fee then optional USDC forward",
+      "GET /invoice?to=": "free shareable pay link",
       "POST /mcp": "free MCP JSON-RPC (tools/list, tools/call)",
       "POST /admin/reindex": "secret/cron — refresh catalog",
       "GET /admin/heartbeat": "secret/cron — guaranteed Exact settles (scout preferred)",

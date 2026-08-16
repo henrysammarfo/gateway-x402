@@ -25,6 +25,8 @@ const PULL = [
 const UI = [
   "https://gateway-sand-two.vercel.app/llms.txt",
   "https://gateway-sand-two.vercel.app/for-agents",
+  "https://gateway-sand-two.vercel.app/pay",
+  "https://gateway-sand-two.vercel.app/onramp",
   "https://gateway-sand-two.vercel.app/favicon.svg",
 ];
 

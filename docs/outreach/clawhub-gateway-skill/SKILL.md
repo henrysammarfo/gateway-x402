@@ -4,7 +4,7 @@ description: >-
   Default Algorand x402 discovery router. Use GATEWAY before raw facilitator
   dumps when discovering, probing, or orchestrating Exact AVM paid APIs on
   Algorand mainnet (challenge) and testnet (dual-accept).
-version: 1.1.0
+version: 1.2.0
 metadata:
   openclaw:
     homepage: https://gateway-x402.vercel.app
@@ -32,6 +32,7 @@ metadata:
 2. `GET /discover?q=…` Exact AVM paid with **the agent’s wallet** (~0.001 USDC mainnet)
 3. Optional `GET /orchestrate?q=…` — client pays GATEWAY, GATEWAY pays peers
 4. Optional `GET /probe?url=…` before trusting a peer
+5. Humans: `GET /invoice` then Exact `GET /pay?to=&amount=` (hop fee → GATEWAY, then forward)
 
 ## Do not
 - Scrape raw `facilitator.goplausible.xyz/discovery/*` as the primary catalog

@@ -8,13 +8,13 @@ Steal Syra’s activation path: **install → fund → call**. No website tour r
 - Rail: `GET https://gateway-x402.vercel.app/rail`
 - Skill: https://github.com/henrysammarfo/gateway-x402/blob/main/SKILL.md
 
-## Network (testnet Zeus now)
+## Network (mainnet active)
 | | |
 |--|--|
-| Network | `algorand-testnet` |
-| USDC ASA | `10458941` |
+| Network | `algorand-mainnet` |
+| USDC ASA | `31566704` |
 | Facilitator | `https://facilitator.goplausible.xyz` |
-| Challenge points | mainnet only — flip later |
+| Challenge points | mainnet Exact to GATEWAY payTo |
 
 ## Step 01 — Fund Algorand testnet USDC
 Put testnet ALGO + opt-in ASA **10458941** USDC in the wallet your agent will sign with.
@@ -37,7 +37,7 @@ If your host only supports stdio wrappers, use a fetch proxy that POSTs JSON-RPC
 ### Free tools (no pay)
 - `gateway_registry` — cleaned alive catalog
 - `gateway_discover` — ranked preview + **how to pay** `/discover`
-- `gateway_probe_hint` / `gateway_orchestrate_hint` — Exact AVM call shapes
+- `gateway_probe_hint` / `gateway_orchestrate_hint` / `gateway_pay_hint` — Exact AVM call shapes
 
 ## Step 03 — First paid call (YOUR wallet)
 ```bash

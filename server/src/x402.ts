@@ -13,6 +13,7 @@ import {
   declareDiscoveryExtension,
 } from "@x402-avm/extensions";
 import { env } from "./env.js";
+import { payHopPriceUsdc } from "./services/pay-hop.js";
 
 /**
  * Bazaar indexes by exact resource URL. Full `?q=` / `?url=` strings create unique rows
@@ -24,7 +25,7 @@ HonoAdapter.prototype.getUrl = function patchedGetUrl(this: InstanceType<typeof 
   const raw = _getUrl.call(this);
   try {
     const u = new URL(raw);
-    if (/^\/(discover(\/batch)?|diff|probe|orchestrate)\/?$/.test(u.pathname)) {
+    if (/^\/(discover(\/batch)?|diff|probe|orchestrate|pay)\/?$/.test(u.pathname)) {
       return `${u.origin}${u.pathname.replace(/\/$/, "") || u.pathname}`;
     }
   } catch {
@@ -173,6 +174,20 @@ export function buildPaymentMiddleware() {
     },
   });
 
+  const payDiscovery = declareDiscoveryExtension({
+    input: { to: "ALGORAND_ADDRESS", amount: "0.05" },
+    output: {
+      example: {
+        hop_fee_usdc: 0.01,
+        forwarded: true,
+        to: "ALGORAND_ADDRESS",
+        amount_usdc: 0.05,
+        txid: "…",
+        network: "mainnet",
+      },
+    },
+  });
+
   return paymentMiddleware(
     {
       "GET /discover": {
@@ -228,12 +243,42 @@ export function buildPaymentMiddleware() {
       "GET /orchestrate": {
         accepts: buildAccepts(env.orchestratePrice),
         description:
-          "GATEWAY orchestrator — client pays GATEWAY, then GATEWAY Exact-AVM-pays top peer endpoints for q= (testnet Zeus / AF orchestrator entry). Dual-accept.",
+          "GATEWAY orchestrator — client pays GATEWAY, then GATEWAY Exact-AVM-pays top peer endpoints for q=. Dual-accept mainnet+testnet.",
         mimeType: "application/json",
         serviceName: "GATEWAY Orchestrate",
         tags: ["orchestrator", "agents", "algorand", "x402"],
         iconUrl: "https://gateway-sand-two.vercel.app/og.svg",
         extensions: orchestrateDiscovery,
+      },
+      "POST /orchestrate": {
+        accepts: buildAccepts(env.orchestratePrice),
+        description:
+          "GATEWAY orchestrator (POST JSON {q,n}) — same as GET /orchestrate. Client pays GATEWAY, GATEWAY pays peers.",
+        mimeType: "application/json",
+        serviceName: "GATEWAY Orchestrate",
+        tags: ["orchestrator", "agents", "algorand", "x402"],
+        iconUrl: "https://gateway-sand-two.vercel.app/og.svg",
+        extensions: orchestrateDiscovery,
+      },
+      "GET /pay": {
+        accepts: buildAccepts(String(payHopPriceUsdc())),
+        description:
+          "GATEWAY pay-anyone hop — Exact hop fee to GATEWAY payTo, then GATEWAY forwards ?amount= USDC to ?to= (Algorand address). Challenge volume = hop fee. Dual-accept.",
+        mimeType: "application/json",
+        serviceName: "GATEWAY Pay",
+        tags: ["pay", "hop", "algorand", "x402", "challenge"],
+        iconUrl: "https://gateway-sand-two.vercel.app/og.svg",
+        extensions: payDiscovery,
+      },
+      "POST /pay": {
+        accepts: buildAccepts(String(payHopPriceUsdc())),
+        description:
+          "GATEWAY pay-anyone hop (POST JSON {to,amount}) — hop fee to GATEWAY, then forward USDC to to. Challenge volume = hop fee.",
+        mimeType: "application/json",
+        serviceName: "GATEWAY Pay",
+        tags: ["pay", "hop", "algorand", "x402", "challenge"],
+        iconUrl: "https://gateway-sand-two.vercel.app/og.svg",
+        extensions: payDiscovery,
       },
     } as Parameters<typeof paymentMiddleware>[0],
     server,

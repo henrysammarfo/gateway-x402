@@ -225,6 +225,8 @@ export async function measureOrganicGravity(limit = 200): Promise<GravityReport>
       `${publicUrl}/registry`,
       `${publicUrl}/mcp`,
       `${publicUrl}/orchestrate`,
+      `${publicUrl}/pay`,
+      `${publicUrl}/invoice`,
       `${publicUrl}/gravity`,
       "https://gateway-sand-two.vercel.app/for-agents",
       "https://gateway-sand-two.vercel.app/llms.txt",

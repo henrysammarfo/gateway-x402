@@ -19,6 +19,8 @@ const cols = [
     title: "Build",
     links: [
       { to: "/for-agents", label: "For agents" },
+      { to: "/pay", label: "Pay / invoice" },
+      { to: "/onramp", label: "On-ramp notes" },
       { to: "/for-operators", label: "For operators" },
       { to: "/docs", label: "Docs" },
       { to: "/register-endpoint", label: "Register endpoint" },

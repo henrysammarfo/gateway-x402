@@ -3,6 +3,7 @@ import { env } from "../env.js";
 import { sql } from "../db.js";
 import { formatEndpoint } from "./ranker.js";
 import { discoverOnce } from "./discover.js";
+import { invoicePayload, payHopPriceUsdc } from "./pay-hop.js";
 import type { EndpointRow } from "../db.js";
 
 type JsonRpcReq = {
@@ -51,7 +52,7 @@ const TOOLS = [
   {
     name: "gateway_orchestrate_hint",
     description:
-      "AF orchestrator path: client pays GET /orchestrate?q= then GATEWAY Exact-AVM-pays top peers (testnet Zeus). Returns how to call; MCP does not settle.",
+      "AF orchestrator path: client pays GET /orchestrate?q= then GATEWAY Exact-AVM-pays top peers. Returns how to call; MCP does not settle.",
     inputSchema: {
       type: "object",
       properties: {
@@ -59,6 +60,19 @@ const TOOLS = [
         n: { type: "number", description: "Max peers to pay (1-5)" },
       },
       required: ["q"],
+    },
+  },
+  {
+    name: "gateway_pay_hint",
+    description:
+      "Pay-anyone hop: Exact GET/POST /pay (hop fee to GATEWAY) then GATEWAY forwards amount USDC to an Algorand address. MCP does not settle.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "Destination Algorand address" },
+        amount: { type: "number", description: "USDC to forward after hop fee (optional)" },
+      },
+      required: ["to"],
     },
   },
 ];
@@ -131,7 +145,22 @@ async function callTool(name: string, params: Record<string, unknown>) {
       url: `${env.publicUrl}/orchestrate?q=${encodeURIComponent(q)}&n=${n}`,
       price_usdc: Number(env.orchestratePrice),
       flow: "client_pays_GATEWAY_then_GATEWAY_pays_peers",
-      note: "Use Exact AVM x402 client. Testnet first (ASA 10458941). Mainnet later for challenge points.",
+      note: "Use Exact AVM x402 client. Mainnet ASA 31566704 (challenge). Testnet dual-accepted.",
+    };
+  }
+
+  if (name === "gateway_pay_hint") {
+    const to = String(params.to || "").trim();
+    const amount = params.amount !== undefined ? Number(params.amount) : null;
+    const inv = to ? invoicePayload(to, amount) : null;
+    return {
+      method: "GET",
+      hop_fee_usdc: payHopPriceUsdc(),
+      url: inv?.pay_url || `${env.publicUrl}/pay?to=ADDRESS&amount=0.05`,
+      share_url: inv?.share_url || "https://gateway-sand-two.vercel.app/pay",
+      invoice: inv,
+      post: { method: "POST", url: `${env.publicUrl}/pay`, body: { to, amount } },
+      note: "Challenge volume = hop fee to GATEWAY. Forward to `to` is a normal USDC axfer from treasury.",
     };
   }
 

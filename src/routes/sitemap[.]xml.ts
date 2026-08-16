@@ -17,6 +17,8 @@ const staticRoutes: Entry[] = [
   { path: "/registry", changefreq: "daily", priority: "0.9" },
   { path: "/discovery", changefreq: "daily", priority: "0.85" },
   { path: "/for-agents", changefreq: "daily", priority: "0.95" },
+  { path: "/pay", changefreq: "weekly", priority: "0.85" },
+  { path: "/onramp", changefreq: "monthly", priority: "0.5" },
   { path: "/for-operators", changefreq: "monthly", priority: "0.8" },
   { path: "/pricing", changefreq: "monthly", priority: "0.7" },
   { path: "/leaderboard", changefreq: "daily", priority: "0.85" },

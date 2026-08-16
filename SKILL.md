@@ -43,6 +43,8 @@ Pay with `@x402/fetch` + `@x402/avm` Exact scheme. Expect HTTP **402** unpaid, *
 | GET | `/probe?url=…` | Liveness / 402 proof for one URL |
 | POST | `/probe` body `{ "url": "https://…" }` | Same as GET probe |
 | GET | `/orchestrate?q=…&n=3` | **AF orchestrator** — you pay GATEWAY, GATEWAY Exact-AVM-pays top peers (~0.01 USDC) |
+| GET | `/pay?to=…&amount=…` | Pay-anyone hop (~0.01 USDC fee to GATEWAY, then forward USDC) |
+| GET | `/invoice?to=…&amount=…` | Free shareable pay-link JSON |
 
 ## Free routes (no payment)
 

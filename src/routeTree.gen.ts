@@ -22,6 +22,8 @@ import { Route as ForOperatorsRouteImport } from './routes/for-operators'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MerchRouteImport } from './routes/merch'
+import { Route as OnrampRouteImport } from './routes/onramp'
+import { Route as PayRouteImport } from './routes/pay'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as RegisterEndpointRouteImport } from './routes/register-endpoint'
 import { Route as RegistryRouteImport } from './routes/registry'
@@ -104,6 +106,16 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
 const MerchRoute = MerchRouteImport.update({
   id: '/merch',
   path: '/merch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnrampRoute = OnrampRouteImport.update({
+  id: '/onramp',
+  path: '/onramp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayRoute = PayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -211,6 +223,8 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/leaderboard': typeof LeaderboardRoute
   '/merch': typeof MerchRoute
+  '/onramp': typeof OnrampRoute
+  '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/register-endpoint': typeof RegisterEndpointRoute
   '/registry': typeof RegistryRoute
@@ -243,6 +257,8 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/leaderboard': typeof LeaderboardRoute
   '/merch': typeof MerchRoute
+  '/onramp': typeof OnrampRoute
+  '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/register-endpoint': typeof RegisterEndpointRoute
   '/registry': typeof RegistryRoute
@@ -277,6 +293,8 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/leaderboard': typeof LeaderboardRoute
   '/merch': typeof MerchRoute
+  '/onramp': typeof OnrampRoute
+  '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/register-endpoint': typeof RegisterEndpointRoute
   '/registry': typeof RegistryRoute
@@ -312,6 +330,8 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/leaderboard'
     | '/merch'
+    | '/onramp'
+    | '/pay'
     | '/pricing'
     | '/register-endpoint'
     | '/registry'
@@ -344,6 +364,8 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/leaderboard'
     | '/merch'
+    | '/onramp'
+    | '/pay'
     | '/pricing'
     | '/register-endpoint'
     | '/registry'
@@ -377,6 +399,8 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/leaderboard'
     | '/merch'
+    | '/onramp'
+    | '/pay'
     | '/pricing'
     | '/register-endpoint'
     | '/registry'
@@ -411,6 +435,8 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   LeaderboardRoute: typeof LeaderboardRoute
   MerchRoute: typeof MerchRoute
+  OnrampRoute: typeof OnrampRoute
+  PayRoute: typeof PayRoute
   PricingRoute: typeof PricingRoute
   RegisterEndpointRoute: typeof RegisterEndpointRoute
   RegistryRoute: typeof RegistryRoute
@@ -509,6 +535,20 @@ declare module '@tanstack/react-router' {
       path: '/merch'
       fullPath: '/merch'
       preLoaderRoute: typeof MerchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onramp': {
+      id: '/onramp'
+      path: '/onramp'
+      fullPath: '/onramp'
+      preLoaderRoute: typeof OnrampRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay': {
+      id: '/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof PayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -706,6 +746,8 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   LeaderboardRoute: LeaderboardRoute,
   MerchRoute: MerchRoute,
+  OnrampRoute: OnrampRoute,
+  PayRoute: PayRoute,
   PricingRoute: PricingRoute,
   RegisterEndpointRoute: RegisterEndpointRoute,
   RegistryRoute: RegistryRoute,
@@ -715,13 +757,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
